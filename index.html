@@ -1,0 +1,1458 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>대치동 상위 0.1% 육각형 인재 평가 시스템</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 2rem 0;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            font-weight: 300;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .chart-section {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+        }
+
+        .profile-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .profile-btn {
+            padding: 0.7rem 1.2rem;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+        }
+
+        .profile-btn.ideal { background: linear-gradient(135deg, #27ae60, #2ecc71); color: white; }
+        .profile-btn.advanced { background: linear-gradient(135deg, #2ecc71, #58d68d); color: white; }
+        .profile-btn.intermediate { background: linear-gradient(135deg, #f39c12, #f8c471); color: white; }
+        .profile-btn.basic { background: linear-gradient(135deg, #e67e22, #f0b27a); color: white; }
+        .profile-btn.beginner { background: linear-gradient(135deg, #e74c3c, #ec7063); color: white; }
+        .profile-btn.custom { background: linear-gradient(135deg, #9b59b6, #bb8fce); color: white; }
+
+        .profile-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .chart-container {
+            position: relative;
+            width: 100%;
+            height: 400px;
+            margin: 2rem 0;
+        }
+
+        #hexagonChart {
+            display: block;
+            margin: 0 auto;
+        }
+
+        .legend {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            font-size: 0.9rem;
+        }
+
+        .legend-color {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            margin-right: 0.5rem;
+        }
+
+        .scores-display {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin-top: 1rem;
+        }
+
+        .scores-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+        }
+
+        .score-item {
+            text-align: center;
+            padding: 0.8rem;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .score-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 0.3rem;
+        }
+
+        .score-label {
+            font-size: 0.8rem;
+            color: #666;
+        }
+
+        .scale-guide {
+            background: #e8f5e8;
+            border-radius: 10px;
+            padding: 1rem;
+            margin-top: 1rem;
+        }
+
+        .scale-guide h4 {
+            color: #27ae60;
+            margin-bottom: 0.8rem;
+            font-size: 1.1rem;
+        }
+
+        .scale-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        .scale-number {
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 0.8rem;
+            font-weight: bold;
+            color: white;
+        }
+
+        .info-section {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+        }
+
+        .tab-navigation {
+            display: flex;
+            flex-wrap: wrap;
+            border-bottom: 2px solid #eee;
+            margin-bottom: 2rem;
+        }
+
+        .tab-btn {
+            padding: 1rem 1.5rem;
+            border: none;
+            background: none;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            flex: 1;
+            min-width: 120px;
+        }
+
+        .tab-btn.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+        }
+
+        .tab-btn:hover {
+            background: #f8f9fa;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .ability-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding: 1rem;
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            border-radius: 10px;
+        }
+
+        .ability-icon {
+            font-size: 2rem;
+            margin-right: 1rem;
+        }
+
+        .ability-title h3 {
+            font-size: 1.4rem;
+            margin-bottom: 0.3rem;
+        }
+
+        .ability-subtitle {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .ability-definition {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 1rem;
+            margin-bottom: 2rem;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .components-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .component-card {
+            background: #f8f9fa;
+            padding: 1rem;
+            border-radius: 8px;
+            border-left: 4px solid #007bff;
+        }
+
+        .component-title {
+            font-weight: 600;
+            color: #007bff;
+            margin-bottom: 0.5rem;
+        }
+
+        .evaluation-criteria {
+            margin-top: 2rem;
+        }
+
+        .criteria-card {
+            border: 1px solid #eee;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            overflow: hidden;
+        }
+
+        .criteria-header {
+            padding: 1rem;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 600;
+            transition: background 0.3s ease;
+        }
+
+        .criteria-header:hover {
+            background: #f8f9fa;
+        }
+
+        .criteria-content {
+            display: none;
+            padding: 1rem;
+            background: #fafafa;
+            border-top: 1px solid #eee;
+        }
+
+        .criteria-content.active {
+            display: block;
+        }
+
+        .criteria-items {
+            list-style: none;
+        }
+
+        .criteria-items li {
+            padding: 0.3rem 0;
+            position: relative;
+            padding-left: 1.5rem;
+        }
+
+        .criteria-items li:before {
+            content: "▶";
+            position: absolute;
+            left: 0;
+            color: #007bff;
+        }
+
+        .level-5 { background: linear-gradient(135deg, #27ae60, #2ecc71); color: white; }
+        .level-4 { background: linear-gradient(135deg, #2ecc71, #58d68d); color: white; }
+        .level-3 { background: linear-gradient(135deg, #f39c12, #f8c471); color: white; }
+        .level-2 { background: linear-gradient(135deg, #e67e22, #f0b27a); color: white; }
+        .level-1 { background: linear-gradient(135deg, #e74c3c, #ec7063); color: white; }
+
+        @media (max-width: 1024px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .tab-btn {
+                min-width: 100px;
+                padding: 0.8rem 1rem;
+            }
+            
+            .components-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .legend {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .scores-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .profile-buttons {
+                flex-direction: column;
+            }
+            
+            .profile-btn {
+                width: 100%;
+            }
+            
+            .tab-navigation {
+                flex-direction: column;
+            }
+            
+            .tab-btn {
+                border-bottom: 1px solid #eee;
+                border-right: none;
+            }
+            
+            .tab-btn.active {
+                border-bottom-color: #667eea;
+            }
+        }
+
+        .custom-sliders {
+            display: none;
+            background: #f8f9fa;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-top: 1rem;
+        }
+
+        .custom-sliders.active {
+            display: block;
+        }
+
+        .slider-group {
+            margin-bottom: 1rem;
+        }
+
+        .slider-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+
+        .slider {
+            width: 100%;
+            height: 8px;
+            border-radius: 4px;
+            background: #ddd;
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #667eea;
+            cursor: pointer;
+        }
+
+        .slider::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #667eea;
+            cursor: pointer;
+            border: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>대치동 상위 0.1% 육각형 인재 평가 시스템</h1>
+        <p>Daechi-dong Top 0.1% Hexagon Talent Assessment System</p>
+    </div>
+
+    <div class="container">
+        <div class="main-content">
+            <div class="chart-section">
+                <div class="profile-buttons">
+                    <button class="profile-btn ideal" onclick="setProfile('ideal')">이상적 (5점)</button>
+                    <button class="profile-btn advanced" onclick="setProfile('advanced')">상위권 (4점)</button>
+                    <button class="profile-btn intermediate" onclick="setProfile('intermediate')">중위권 (3점)</button>
+                    <button class="profile-btn basic" onclick="setProfile('basic')">하위권 (2점)</button>
+                    <button class="profile-btn beginner" onclick="setProfile('beginner')">개선필요 (1점)</button>
+                    <button class="profile-btn custom" onclick="toggleCustom()">맞춤설정</button>
+                </div>
+
+                <div class="custom-sliders" id="customSliders">
+                    <div class="slider-group">
+                        <div class="slider-label">
+                            <span>🎯 학습 전략 설계력</span>
+                            <span id="strategy-value">3</span>
+                        </div>
+                        <input type="range" min="1" max="5" value="3" class="slider" id="strategy-slider" oninput="updateCustomScore('strategy', this.value)">
+                    </div>
+                    <div class="slider-group">
+                        <div class="slider-label">
+                            <span>🧠 개념 이해력</span>
+                            <span id="concept-value">3</span>
+                        </div>
+                        <input type="range" min="1" max="5" value="3" class="slider" id="concept-slider" oninput="updateCustomScore('concept', this.value)">
+                    </div>
+                    <div class="slider-group">
+                        <div class="slider-label">
+                            <span>🔄 반복 학습 실행력</span>
+                            <span id="repetition-value">3</span>
+                        </div>
+                        <input type="range" min="1" max="5" value="3" class="slider" id="repetition-slider" oninput="updateCustomScore('repetition', this.value)">
+                    </div>
+                    <div class="slider-group">
+                        <div class="slider-label">
+                            <span>📚 자기주도 관리력</span>
+                            <span id="management-value">3</span>
+                        </div>
+                        <input type="range" min="1" max="5" value="3" class="slider" id="management-slider" oninput="updateCustomScore('management', this.value)">
+                    </div>
+                    <div class="slider-group">
+                        <div class="slider-label">
+                            <span>⚡ 문제해결 적용력</span>
+                            <span id="application-value">3</span>
+                        </div>
+                        <input type="range" min="1" max="5" value="3" class="slider" id="application-slider" oninput="updateCustomScore('application', this.value)">
+                    </div>
+                    <div class="slider-group">
+                        <div class="slider-label">
+                            <span>🌱 성장 지속력</span>
+                            <span id="growth-value">3</span>
+                        </div>
+                        <input type="range" min="1" max="5" value="3" class="slider" id="growth-slider" oninput="updateCustomScore('growth', this.value)">
+                    </div>
+                </div>
+
+                <div class="chart-container">
+                    <canvas id="hexagonChart" width="400" height="400"></canvas>
+                </div>
+
+                <div class="legend">
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #e74c3c;"></div>
+                        <span>학습 전략 설계력</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #f39c12;"></div>
+                        <span>개념 이해력</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #f1c40f;"></div>
+                        <span>반복 학습 실행력</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #2ecc71;"></div>
+                        <span>자기주도 관리력</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #3498db;"></div>
+                        <span>문제해결 적용력</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #9b59b6;"></div>
+                        <span>성장 지속력</span>
+                    </div>
+                </div>
+
+                <div class="scores-display">
+                    <div class="scores-grid">
+                        <div class="score-item">
+                            <div class="score-value" id="total-score">18/30</div>
+                            <div class="score-label">총점</div>
+                        </div>
+                        <div class="score-item">
+                            <div class="score-value" id="average-score">3.0</div>
+                            <div class="score-label">평균</div>
+                        </div>
+                        <div class="score-item">
+                            <div class="score-value" id="percentile">60%</div>
+                            <div class="score-label">예상 백분위</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="scale-guide">
+                    <h4>📊 5점 척도 가이드</h4>
+                    <div class="scale-item">
+                        <div class="scale-number" style="background: #27ae60;">5</div>
+                        <span>최상위 0.1% 수준 - 완전 자기주도적 숙련</span>
+                    </div>
+                    <div class="scale-item">
+                        <div class="scale-number" style="background: #2ecc71;">4</div>
+                        <span>상위권 수준 - 안정적 숙련도</span>
+                    </div>
+                    <div class="scale-item">
+                        <div class="scale-number" style="background: #f39c12;">3</div>
+                        <span>중위권 수준 - 기본 이해 보유</span>
+                    </div>
+                    <div class="scale-item">
+                        <div class="scale-number" style="background: #e67e22;">2</div>
+                        <span>하위권 수준 - 체계적 접근 부족</span>
+                    </div>
+                    <div class="scale-item">
+                        <div class="scale-number" style="background: #e74c3c;">1</div>
+                        <span>개선 필요 - 전문적 개입 필요</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="info-section">
+                <div class="tab-navigation">
+                    <button class="tab-btn active" onclick="openTab('strategy')">🎯 전략설계</button>
+                    <button class="tab-btn" onclick="openTab('concept')">🧠 개념이해</button>
+                    <button class="tab-btn" onclick="openTab('repetition')">🔄 반복학습</button>
+                    <button class="tab-btn" onclick="openTab('management')">📚 자기주도</button>
+                    <button class="tab-btn" onclick="openTab('application')">⚡ 문제해결</button>
+                    <button class="tab-btn" onclick="openTab('growth')">🌱 성장지속</button>
+                </div>
+
+                <div id="strategy" class="tab-content active">
+                    <div class="ability-header">
+                        <div class="ability-icon">🎯</div>
+                        <div class="ability-title">
+                            <h3>학습 전략 설계력</h3>
+                            <div class="ability-subtitle">Strategic Learning Design Capability</div>
+                        </div>
+                    </div>
+                    
+                    <div class="ability-definition">
+                        <strong>정의:</strong> 체계적인 학습 로드맵을 설계하고 상황에 맞는 최적의 학습 사이클을 구성하는 능력
+                    </div>
+
+                    <div class="components-grid">
+                        <div class="component-card">
+                            <div class="component-title">로드맵 설계</div>
+                            <div>대수 우선 정복, 도형 단계별 학습 등 체계적 학습 순서 계획 능력</div>
+                        </div>
+                        <div class="component-card">
+                            <div class="component-title">사이클 구성</div>
+                            <div>개념-유형-심화의 3단계 사이클을 자신의 수준에 맞게 조절하는 능력</div>
+                        </div>
+                        <div class="component-card">
+                            <div class="component-title">우선순위 판단</div>
+                            <div>선행과 복습, 개념과 문제풀이의 비중을 전략적으로 배분하는 능력</div>
+                        </div>
+                        <div class="component-card">
+                            <div class="component-title">적응적 조정</div>
+                            <div>학습 진행 상황에 따라 계획을 유연하게 수정하고 최적화하는 능력</div>
+                        </div>
+                    </div>
+
+                    <div class="evaluation-criteria">
+                        <div class="criteria-card">
+                            <div class="criteria-header level-5" onclick="toggleCriteria('strategy-5')">
+                                <span>5점 - 최상위 0.1% 수준</span>
+                                <span>▼</span>
+                            </div>
+                            <div class="criteria-content" id="strategy-5">
+                                <ul class="criteria-items">
+                                    <li>전체 중등-고등 과정을 연계한 장기 로드맵을 자율적으로 설계</li>
+                                    <li>학습 상황과 목표에 따라 사이클을 창조적으로 변형하여 적용</li>
+                                    <li>시간 대비 효율성을 극대화하는 전략적 우선순위 설정</li>
+                                    <li>자신만의 독창적인 학습 시스템을 개발하고 지속적으로 개선</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="criteria-card">
+                            <div class="criteria-header level-4" onclick="toggleCriteria('strategy-4')">
+                                <span>4점 - 상위권 수준</span>
+                                <span>▼</span>
+                            </div>
+                            <div class="criteria-content" id="strategy-4">
+                                <ul class="criteria-items">
+                                    <li>대수-도형 순환 로드맵을 이해하고 적절히 실행</li>
+                                    <li>3사이클 전략을 자신의 수준에 맞게 선택하여 활용</li>
+                                    <li>선행과 복습의 균형을 대체로 잘 유지</li>
+                                    <li>간헐적인 조언을 통해 계획을 효과적으로 수정</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="criteria-card">
+                            <div class="criteria-header level-3" onclick="toggleCriteria('strategy-3')">
+                                <span>3점 - 중위권 수준</span>
+                                <span>▼</span>
+                            </div>
+                            <div class="criteria-content" id="strategy-3">
+                                <ul class="criteria-items">
+                                    <li>기본적인 학습 순서는 이해하나 실행에 일관성 부족</li>
+                                    <li>사이클 개념은 알지만 자신에게 맞는 수준 파악 어려움</li>
+                                    <li>우선순위 설정에서 자주 혼란을 겪음</li>
+                                    <li>지속적인 가이드라인과 체크가 필요한 상태</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="criteria-card">
+                            <div class="criteria-header level-2" onclick="toggleCriteria('strategy-2')">
+                                <span>2점 - 하위권 수준</span>
+                                <span>▼</span>
+                            </div>
+                            <div class="criteria-content" id="strategy-2">
+                                <ul class="criteria-items">
+                                    <li>학년별 순환 등 비효율적인 학습 순서를 따름</li>
+                                    <li>개념과 문제풀이를 분리하여 학습하는 경우가 많음</li>
+                                    <li>단기적 계획에만 집중하고 장기적 관점 부족</li>
+                                    <li>외부 의존도가 높아 자립적 계획 수립 어려움</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="criteria-card">
+                            <div class="criteria-header level-1" onclick="toggleCriteria('strategy-1')">
+                                <span>1점 - 개선 필요</span>
+                                <span>▼</span>
+                            </div>
+                            <div class="criteria-content" id="strategy-1">
+                                <ul class="criteria-items">
+                                    <li>체계적인 학습 계획 개념 자체가 부족</li>
+                                    <li>즉흥적이고 일관성 없는 학습 패턴</li>
+                                    <li>학습 순서와 우선순위에 대한 이해 부족</li>
+                                    <li>전문적인 학습 설계 컨설팅이 필요한 상태</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="concept" class="tab-content">
+                    <div class="ability-header">
+                        <div class="ability-icon">🧠</div>
+                        <div class="ability-title">
+                            <h3>개념 이해력</h3>
+                            <div class="ability-subtitle">Conceptual Understanding Capability</div>
+                        </div>
+                    </div>
+                    
+                    <div class="ability-definition">
+                        <strong>정의:</strong> 수학의 기본 개념을 깊이 있게 이해하고 개념 간의 연결성을 파악하는 능력
+                    </div>
+
+                    <div class="components-grid">
+                        <div class="component-card">
+                            <div class="component-title">기본 개념 숙달</div>
+                            <div>공식과 정의를 단순 암기가 아닌 원리 차원에서 이해하는 능력</div>
+                        </div>
+                        <div class="component-card">
+                            <div class="component-title">개념 연결성</div>
+                            <div>학년별, 단원별 개념들 사이의 논리적 연관성을 파악하는 능력</div>
+                        </div>
+                        <div class="component-card">
+                            <div class="component-title">개념 활용</div>
+                            <div>추상적 개념을 구체적 문제 상황에 적절히 적용하는 능력</div>
+                        </div>
+                        <div class="component-card">
+                            <div class="component-title">개념 점검</div>
+                            <div>빈칸 테스트 등을 통해 개념 숙달도를 객관적으로 점검하는 능력</div>
+                        </div>
+                    </div>
+
+                    <div class="evaluation-criteria">
+                        <div class="criteria-card">
+                            <div class="criteria-header level-5" onclick="toggleCriteria('concept-5')">
+                                <span>5점 - 최상위 0.1% 수준</span>
+                                <span>▼</span>
+                            </div>
+                            <div class="criteria-content" id="concept-5">
+                                <ul class="criteria-items">
+                                    <li>개념의 본질적 의미를 깊이 있게 이해하고 창조적으로 확장 적용</li>
+                                    <li>중등-고등 전 과정의 개념을 유기적으로 연결하여 통합적 사고</li>
+                                    <li>개념을 바탕으로 새로운 문제 상황을 스스로 분석하고 해결</li>
+                                    <li>개념 점검을 자율적으로 설계하고 지속적으로 관리</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="criteria-card">
+                            <div class="criteria-header level-4" onclick="toggleCriteria('concept-4')">
+                                <span>4점 - 상위권 수준</span>
+                                <span>▼</span>
+                            </div>
+                            <div class="criteria-content" id="concept-4">
+                                <ul class="criteria-items">
+                                    <li>대부분의 개념을 원리적으로 이해하고 명확히 설명 가능</li>
+                                    <li>학년 내 개념들의 연결성을 잘 파악하고 활용</li>
+                                    <li>개념을 문제에 적용하는 과정에서 실수가 거의 없음</li>
+                                    <li>빈칸 테스트를 통한 개념 점검을 정기적으로 실시</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="criteria-card">
+                            <div class="criteria-header level-3" onclick="toggleCriteria('concept-3')">
+                                <span>3점 - 중위권 수준</span>
+                                <span>▼</span>
+                            </div>
+                            <div class="criteria-content" id="concept-3">
+                                <ul class="criteria-items">
+                                    <li>기본 개념은 이해하나 깊이 있는 설명에 어려움</li>
+                                    <li>단원별 개념은 알지만 연결성 파악에 한계</li>
+                                    <li>개념 적용 과정에서 간헐적인 실수와 혼란</li>
+                                    <li>개념 점검의 필요성은 인지하나 실행 일관성 부족</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="criteria-card">
+                            <div class="criteria-header level-2" onclick="toggleCriteria('concept-2')">
+                                <span>2점 - 하위권 수준</span>
+                                <span>▼</span>
+                            </div>
+                            <div class="criteria-content" id="concept-2">
+                                <ul class="criteria-items">
+                                    <li>개념을 주로 암기에 의존하여 이해 깊이가 부족</li>
+                                    <li>개념 간 연결성을 거의 인식하지 못함</li>
+                                    <li>개념 적용에서 자주 혼란하고 실수가 많음</li>
+                                    <li>체계적인 개념 점검 없이 학습 진행</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="criteria-card">
+                            <div class="criteria-header level-1" onclick="toggleCriteria('concept-1')">
+                                <span>1점 - 개선 필요</span>
+                                <span>▼</span>
+                            </div>
+                            <div class="criteria-content" id="concept-1">
+                                <ul class="criteria-items">
+                                    <li>기초 개념 자체의 이해가 부족하거나 잘못된 상태</li>
+                                    <li>공식과 정의를 단순 기계적으로만 사용</li>
+                                    <li>개념과 문제풀이의 연결고리를 찾지 못함</li>
+                                    <li>개념 재학습과 전문적 지도가 필요한 상태</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="repetition" class="tab-content">
+                    <div class="ability-header">
+                        <div class="ability-icon">🔄</div>
+                        <div class="ability-title">
+                            <h3>반복 학습 실행력</h3>
+                            <div class="ability-subtitle">Repetitive Practice Power</div>
+                        </div>
+                    </div>
+                    
+                    <div class="ability-definition">
+                        <strong>정의:</strong> 뉴턴식 되돌아가기 학습법과 지속적인 복습을 통해 장기기억을 형성하는 능력
+                    </div>
+
+                    <div class="components-grid">
+                        <div class="component-card">
+                            <div class="component-title">되돌아가기 실행</div>
+                            <div>이해되지 않는 부분을 만나면 이전 단계로 돌아가 재학습하는 능력</div>
+                        </div>
+                        <div class="component-card">
+                            <div class="component-title">누적 복습</div>
+                            <div>새로운 내용과 이전 내용을 연계하여 지속적으로 복습하는 능력</div>
+                        </div>
+                        <div class="component-card">
+                            <div class="component-title">반복 전략</div>
+                            <div>단순 반복이 아닌 효율적이고 체계적인 반복 학습 전략 수립 능력</div>
+                        </div>
+                        <div class="component-card">
+                            <div class="component-title">지속성 관리</div>
+                            <div>지루함과 어려움을 극복하고 반복 학습을 꾸준히 유지하는 능력</div>
+                        </div>
+                    </div>
+
+                    <div class="evaluation-criteria">
+                        <div class="criteria-card">
+                            <div class="criteria-header level-5" onclick="toggleCriteria('repetition-5')">
+                                <span>5점 - 최상위 0.1% 수준</span>
+                                <span>▼</span>
+                            </div>
+                            <div class="criteria-content" id="repetition-5">
+                                <ul class="criteria-items">
+                                    <li>뉴턴식 되돌아가기를 자연스럽게 체화하여 자율적으로 실행</li>
+                                    <li>전체 과정에 대한 주기적 복습 시스템을 스스로 설계하고 운영</li>
+                                    <li>반복 과정에서도 새로운 통찰과 연결점을 지속적으로 발견</li>
+                                    <li>장기간에 걸친 반복 학습을 즐거움으로 승화시키는 마인드셋</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="criteria-card">
+                            <div class="criteria-header level-4" onclick="toggleCriteria('repetition-4')">
+                                <span>4점 - 상위권 수준</span>
+                                <span>▼</span>
+                            </div>
+                            <div class="criteria-content" id="repetition-4">
+                                <ul class="criteria-items">
+                                    <li>막히는 부분에서 되돌아가기의 필요성을 인식하고 실행</li>
+                                    <li>3-1 복습과 병행한 도형 학습 등 복합적 학습 패턴 실행</li>
+                                    <li>누적 테스트를 통한 체계적 복습을 대체로 꾸준히 실시</li>
+                                    <li>반복 학습의 효과를 체감하고 적극적으로 활용</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="criteria-card">
+                            <div class="criteria-header level-3" onclick="toggleCriteria('repetition-3')">
+                                <span>3점 - 중위권 수준</span>
+                                <span>▼</span>
+                            </div>
+                            <div class="criteria-content" id="repetition-3">
+                                <ul class="criteria-items">
+                                    <li>되돌아가기의 필요성은 알지만 실행에 어려움</li>
+                                    <li>복습의 중요성은 인지하나 일관된 시스템 부족</li>
+                                    <li>반복 학습 과정에서 지루함과 의욕 저하 경험</li>
+                                    <li>외부 독려와 체크가 있을 때만 반복 학습 실행</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="criteria-card">
+                            <div class="criteria-header level-2" onclick="toggleCriteria('repetition-2')">
+                                <span>2점 - 하위권 수준</span>
+                                <span>▼</span>
+                            </div>
+                            <div class="criteria-content" id="repetition-2">
+                                <ul class="criteria-items">
+                                    <li>어려운 부분을 만나면 피하거나 넘어가려는 경향</li>
+                                    <li>새로운 진도에만 집중하고 복습을 소홀히 함</li>
+                                    <li>단순하고 기계적인 반복에만 의존</li>
+                                    <li>반복 학습에 대한 거부감이나 두려움 존재</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="criteria-card">
+                            <div class="criteria-header level-1" onclick="toggleCriteria('repetition-1')">
+                                <span>1점 - 개선 필요</span>
+                                <span>▼</span>
+                            </div>
+                            <div class="criteria-content" id="repetition-1">
+                                <ul class="criteria-items">
+                                    <li>반복 학습의 개념과 필요성 자체를 이해하지 못함</li>
+                                    <li>한 번 본 내용은 다시 보지 않으려는 강한 성향</li>
+                                    <li>어려움을 만나면 회피하거나 포기하는 패턴</li>
+                                    <li>반복 학습 습관 형성을 위한 기초적 훈련 필요</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="management" class="tab-content">
+                    <div class="ability-header">
+                        <div class="ability-icon">📚</div>
+                        <div class="ability-title">
+                            <h3>자기주도 관리력</h3>
+                            <div class="ability-subtitle">Self-Directed Management Capability</div>
+                        </div>
+                    </div>
+                    
+                    <div class="ability-definition">
+                        <strong>정의:</strong> 인강, 해설지 등 학습 도구를 능동적으로 활용하고 자신의 학습 과정을 주체적으로 관리하는 능력
+                    </div>
+
+                    <div class="components-grid">
+                        <div class="component-card">
+                            <div class="component-title">도구 활용 전략</div>
+                            <div>인강과 해설지를 수동적이 아닌 전략적으로 선별하여 활용하는 능력</div>
+                        </div>
+                        <div class="component-card">
+                            <div class="component-title">학습 도구 제작</div>
+                            <div>빈칸 테스트, 오답 카드, 인덱스 노트 등을 스스로 제작하고 관리하는 능력</div>
+                        </div>
+                        <div class="component-card">
+                            <div class="component-title">메타인지 점검</div>
+                            <div>자신이 무엇을 알고 모르는지 객관적으로 파악하고 조절하는 능력</div>
+                        </div>
+                        <div class="component-card">
+                            <div class="component-title">자율 학습 설계</div>
+                            <div>외부 의존 없이 스스로 학습 계획을 세우고 실행하는 능력</div>
+                        </div>
+                    </div>
+
+                    <div class="evaluation-criteria">
+                        <div class="criteria-card">
+                            <div class="criteria-header level-5" onclick="toggleCriteria('management-5')">
+                                <span>5점 - 최상위 0.1% 수준</span>
+                                <span>▼</span>
+                            </div>
+                            <div class="criteria-content" id="management-5">
+                                <ul class="criteria-items">
+                                    <li>학습 도구들을 창조적으로 변형하여 자신만의 시스템 구축</li>
+                                    <li>메타인지 능력이 매우 뛰어나 학습 상태를 정확히 파악</li>
+                                    <li>완전히 자기주도적으로 학습 전 과정을 설계하고 실행</li>
+                                    <li>다른 학습자에게 학습 방법을 가르칠 수 있는 수준</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="criteria-card">
+                            <div class="criteria-header level-4" onclick="toggleCriteria('management-4')">
+                                <span>4점 - 상위권 수준</span>
+                                <span>▼</span>
+                            </div>
+                            <div class="criteria-content" id="management-4">
+                                <ul class="criteria-items">
+                                    <li>인강과 해설지를 선별적으로 활용하는 원칙 확립</li>
+                                    <li>빈칸 테스트, 오답 카드 등 학습 도구를 꾸준히 활용</li>
+                                    <li>자신의 강약점을 비교적 정확히 파악하고 대응</li>
+                                    <li>대부분의 학습 과정을 스스로 관리하고 조절</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="criteria-card">
+                            <div class="criteria-header level-3" onclick="toggleCriteria('management-3')">
+                                <span>3점 - 중위권 수준</span>
+                                <span>▼</span>
+                            </div>
+                            <div class="criteria-content" id="management-3">
+                                <ul class="criteria-items">
+                                    <li>학습 도구의 필요성은 알지만 활용이 일관되지 않음</li>
+                                    <li>자신의 학습 상태 파악에 어려움을 겪음</li>
+                                    <li>인강과 해설지에 과도하게 의존하는 경향</li>
+                                    <li>자기주도 학습보다는 외부 가이드에 의존</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="criteria-card">
+                            <div class="criteria-header level-2" onclick="toggleCriteria('management-2')">
+                                <span>2점 - 하위권 수준</span>
+                                <span>▼</span>
+                            </div>
+                            <div class="criteria-content" id="management-2">
+                                <ul class="criteria-items">
+                                    <li>인강을 수동적으로 시청하고 해설지를 단순 복사</li>
+                                    <li>학습 도구 제작과 활용에 대한 이해 부족</li>
+                                    <li>자신의 학습 상태에 대한 객관적 인식 부족</li>
+                                    <li>타인에게 의존하는 학습 패턴이 고착화</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="criteria-card">
+                            <div class="criteria-header level-1" onclick="toggleCriteria('management-1')">
+                                <span>1점 - 개선 필요</span>
+                                <span>▼</span>
+                            </div>
+                            <div class="criteria-content" id="management-1">
+                                <ul class="criteria-items">
+                                    <li>자기주도 학습의 개념 자체를 이해하지 못함</li>
+                                    <li>학습 도구들을 전혀 활용하지 않거나 잘못 사용</li>
+                                    <li>메타인지 능력이 거의 발달하지 않은 상태</li>
+                                    <li>자기주도 학습 습관 형성을 위한 체계적 훈련 필요</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="application" class="tab-content">
+                    <div class="ability-header">
+                        <div class="ability-icon">⚡</div>
+                        <div class="ability-title">
+                            <h3>문제해결 적용력</h3>
+                            <div class="ability-subtitle">Problem-Solving Application Capability</div>
+                        </div>
+                    </div>
+                    
+                    <div class="ability-definition">
+                        <strong>정의:</strong> 학습한 개념을 다양한 문제 상황에 정확하고 효율적으로 적용하여 해결하는 능력
+                    </div>
+
+                    <div class="components-grid">
+                        <div class="component-card">
+                            <div class="component-title">개념-문제 연결</div>
+                            <div>추상적 개념을 구체적 문제 상황에 적절히 연결하는 능력</div>
+                        </div>
+                        <div class="component-card">
+                            <div class="component-title">유형 패턴 인식</div>
+                            <div>문제의 핵심 패턴을 파악하고 적절한 해결 전략을 선택하는 능력</div>
+                        </div>
+                        <div class="component-card">
+                            <div class="component-title">오답 분석</div>
+                            <div>틀린 문제를 분석하여 근본 원인을 찾고 개선하는 능력</div>
+                        </div>
+                        <div class="component-card">
+                            <div class="component-title">적용 확장</div>
+                            <div>기본 유형을 변형된 문제나 심화 문제에 응용하는 능력</div>
+                        </div>
+                    </div>
+
+                    <div class="evaluation-criteria">
+                        <div class="criteria-card">
+                            <div class="criteria-header level-5" onclick="toggleCriteria('application-5')">
+                                <span>5점 - 최상위 0.1% 수준</span>
+                                <span>▼</span>
+                            </div>
+                            <div class="criteria-content" id="application-5">
+                                <ul class="criteria-items">
+                                    <li>새로운 유형의 문제도 개념적 접근으로 창조적 해결</li>
+                                    <li>문제의 본질을 꿰뚫어 가장 효율적인 해법 도출</li>
+                                    <li>오답을 통해 자신의 사고 패턴을 분석하고 개선</li>
+                                    <li>심화 문제에서도 안정적인 해결력을 보임</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="criteria-card">
+                            <div class="criteria-header level-4" onclick="toggleCriteria('application-4')">
+                                <span>4점 - 상위권 수준</span>
+                                <span>▼</span>
+                            </div>
+                            <div class="criteria-content" id="application-4">
+                                <ul class="criteria-items">
+                                    <li>대부분의 유형 문제를 정확하고 빠르게 해결</li>
+                                    <li>문제 패턴을 잘 인식하고 적절한 전략 선택</li>
+                                    <li>오답 카드를 통한 체계적 오답 관리와 분석</li>
+                                    <li>기본~중급 심화 문제까지 안정적으로 해결</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="criteria-card">
+                            <div class="criteria-header level-3" onclick="toggleCriteria('application-3')">
+                                <span>3점 - 중위권 수준</span>
+                                <span>▼</span>
+                            </div>
+                            <div class="criteria-content" id="application-3">
+                                <ul class="criteria-items">
+                                    <li>기본 유형은 해결하나 변형 문제에서 어려움</li>
+                                    <li>개념은 알지만 문제 적용에서 간헐적 실수</li>
+                                    <li>오답 분석을 하긴 하나 근본 원인 파악 부족</li>
+                                    <li>심화 문제보다는 기본 유형에 집중 필요</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="criteria-card">
+                            <div class="criteria-header level-2" onclick="toggleCriteria('application-2')">
+                                <span>2점 - 하위권 수준</span>
+                                <span>▼</span>
+                            </div>
+                            <div class="criteria-content" id="application-2">
+                                <ul class="criteria-items">
+                                    <li>개념과 문제풀이 사이의 연결고리 파악 어려움</li>
+                                    <li>기계적 풀이에 의존하고 패턴 인식 부족</li>
+                                    <li>같은 유형 문제를 반복해서 틀리는 경우 많음</li>
+                                    <li>문제해결 과정에서 논리적 사고 체계 부족</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="criteria-card">
+                            <div class="criteria-header level-1" onclick="toggleCriteria('application-1')">
+                                <span>1점 - 개선 필요</span>
+                                <span>▼</span>
+                            </div>
+                            <div class="criteria-content" id="application-1">
+                                <ul class="criteria-items">
+                                    <li>기본 개념조차 문제에 적용하지 못하는 상태</li>
+                                    <li>문제 해결 전략이나 접근법 자체가 부족</li>
+                                    <li>오답에 대한 분석이나 개선 의지 부족</li>
+                                    <li>문제해결 사고력 개발을 위한 기초 훈련 필요</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="growth" class="tab-content">
+                    <div class="ability-header">
+                        <div class="ability-icon">🌱</div>
+                        <div class="ability-title">
+                            <h3>성장 지속력</h3>
+                            <div class="ability-subtitle">Growth Sustainability Capability</div>
+                        </div>
+                    </div>
+                    
+                    <div class="ability-definition">
+                        <strong>정의:</strong> 장기적 관점에서 꾸준한 실천을 통해 지속적인 성장을 이루어내는 능력
+                    </div>
+
+                    <div class="components-grid">
+                        <div class="component-card">
+                            <div class="component-title">실천 일관성</div>
+                            <div>계획한 학습을 꾸준히 실행하고 일관된 패턴을 유지하는 능력</div>
+                        </div>
+                        <div class="component-card">
+                            <div class="component-title">동기 관리</div>
+                            <div>내재적 동기를 발견하고 학습 의욕을 지속적으로 유지하는 능력</div>
+                        </div>
+                        <div class="component-card">
+                            <div class="component-title">좌절 극복</div>
+                            <div>어려움과 좌절을 경험해도 포기하지 않고 극복하는 능력</div>
+                        </div>
+                        <div class="component-card">
+                            <div class="component-title">장기 관점</div>
+                            <div>단기적 성과에 연연하지 않고 장기적 성장을 추구하는 능력</div>
+                        </div>
+                    </div>
+
+                    <div class="evaluation-criteria">
+                        <div class="criteria-card">
+                            <div class="criteria-header level-5" onclick="toggleCriteria('growth-5')">
+                                <span>5점 - 최상위 0.1% 수준</span>
+                                <span>▼</span>
+                            </div>
+                            <div class="criteria-content" id="growth-5">
+                                <ul class="criteria-items">
+                                    <li>학습 자체에서 의미와 즐거움을 찾아 자발적으로 지속</li>
+                                    <li>어떤 어려움에도 흔들리지 않는 강인한 정신력</li>
+                                    <li>장기적 비전을 가지고 일관된 실천을 수년간 유지</li>
+                                    <li>성장 과정 자체를 즐기고 다른 이에게 영감을 주는 수준</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="criteria-card">
+                            <div class="criteria-header level-4" onclick="toggleCriteria('growth-4')">
+                                <span>4점 - 상위권 수준</span>
+                                <span>▼</span>
+                            </div>
+                            <div class="criteria-content" id="growth-4">
+                                <ul class="criteria-items">
+                                    <li>대부분의 상황에서 꾸준한 학습 실천을 유지</li>
+                                    <li>일시적 좌절이나 슬럼프를 비교적 빠르게 극복</li>
+                                    <li>내재적 동기를 바탕으로 자기주도적 학습 지속</li>
+                                    <li>장기적 목표를 설정하고 단계적으로 추진</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="criteria-card">
+                            <div class="criteria-header level-3" onclick="toggleCriteria('growth-3')">
+                                <span>3점 - 중위권 수준</span>
+                                <span>▼</span>
+                            </div>
+                            <div class="criteria-content" id="growth-3">
+                                <ul class="criteria-items">
+                                    <li>간헐적으로 학습 동기가 떨어지거나 실천이 불규칙</li>
+                                    <li>어려움을 만나면 일시적으로 의욕을 잃는 경우</li>
+                                    <li>외부 격려와 관리가 있을 때 지속성 유지</li>
+                                    <li>단기적 성과에 일희일비하는 경향</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="criteria-card">
+                            <div class="criteria-header level-2" onclick="toggleCriteria('growth-2')">
+                                <span>2점 - 하위권 수준</span>
+                                <span>▼</span>
+                            </div>
+                            <div class="criteria-content" id="growth-2">
+                                <ul class="criteria-items">
+                                    <li>학습 실천이 매우 불규칙하고 지속성 부족</li>
+                                    <li>작은 어려움에도 쉽게 포기하거나 회피</li>
+                                    <li>외재적 동기(상, 벌)에만 의존하는 경향</li>
+                                    <li>즉각적 만족만 추구하고 장기적 관점 부족</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="criteria-card">
+                            <div class="criteria-header level-1" onclick="toggleCriteria('growth-1')">
+                                <span>1점 - 개선 필요</span>
+                                <span>▼</span>
+                            </div>
+                            <div class="criteria-content" id="growth-1">
+                                <ul class="criteria-items">
+                                    <li>학습에 대한 기본적인 동기나 목표 의식 부족</li>
+                                    <li>일관된 실천이나 지속성의 개념 자체를 이해하지 못함</li>
+                                    <li>좌절 극복 능력이 거의 발달하지 않은 상태</li>
+                                    <li>기본적인 학습 습관과 동기 형성을 위한 전문적 도움 필요</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 현재 점수 데이터
+        let currentScores = {
+            strategy: 3,
+            concept: 3,
+            repetition: 3,
+            management: 3,
+            application: 3,
+            growth: 3
+        };
+
+        // 능력별 색상
+        const colors = ['#e74c3c', '#f39c12', '#f1c40f', '#2ecc71', '#3498db', '#9b59b6'];
+        
+        // 점수별 색상
+        const scoreColors = {
+            5: '#27ae60',
+            4: '#2ecc71', 
+            3: '#f39c12',
+            2: '#e67e22',
+            1: '#e74c3c'
+        };
+
+        // 캔버스와 컨텍스트
+        const canvas = document.getElementById('hexagonChart');
+        const ctx = canvas.getContext('2d');
+
+        // 육각형 포인트 계산
+        function getHexagonPoint(centerX, centerY, radius, index) {
+            const angle = (Math.PI / 3) * index - Math.PI / 2;
+            return {
+                x: centerX + Math.cos(angle) * radius,
+                y: centerY + Math.sin(angle) * radius
+            };
+        }
+
+        // 차트 그리기
+        function drawChart() {
+            const centerX = canvas.width / 2;
+            const centerY = canvas.height / 2;
+            const maxRadius = 150;
+            
+            // 캔버스 초기화
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // 그리드 그리기 (5개 레벨)
+            for (let level = 1; level <= 5; level++) {
+                const radius = (maxRadius / 5) * level;
+                ctx.beginPath();
+                ctx.strokeStyle = level === 5 ? '#ddd' : '#f0f0f0';
+                ctx.lineWidth = level === 5 ? 2 : 1;
+                
+                for (let i = 0; i < 6; i++) {
+                    const point = getHexagonPoint(centerX, centerY, radius, i);
+                    if (i === 0) {
+                        ctx.moveTo(point.x, point.y);
+                    } else {
+                        ctx.lineTo(point.x, point.y);
+                    }
+                }
+                ctx.closePath();
+                ctx.stroke();
+            }
+            
+            // 축 그리기
+            ctx.strokeStyle = '#ddd';
+            ctx.lineWidth = 1;
+            for (let i = 0; i < 6; i++) {
+                const point = getHexagonPoint(centerX, centerY, maxRadius, i);
+                ctx.beginPath();
+                ctx.moveTo(centerX, centerY);
+                ctx.lineTo(point.x, point.y);
+                ctx.stroke();
+            }
+            
+            // 데이터 다각형 그리기
+            const scores = Object.values(currentScores);
+            ctx.beginPath();
+            ctx.fillStyle = 'rgba(102, 126, 234, 0.3)';
+            ctx.strokeStyle = '#667eea';
+            ctx.lineWidth = 3;
+            
+            for (let i = 0; i < 6; i++) {
+                const radius = (maxRadius / 5) * scores[i];
+                const point = getHexagonPoint(centerX, centerY, radius, i);
+                if (i === 0) {
+                    ctx.moveTo(point.x, point.y);
+                } else {
+                    ctx.lineTo(point.x, point.y);
+                }
+            }
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+            
+            // 데이터 포인트 그리기
+            for (let i = 0; i < 6; i++) {
+                const radius = (maxRadius / 5) * scores[i];
+                const point = getHexagonPoint(centerX, centerY, radius, i);
+                
+                ctx.beginPath();
+                ctx.fillStyle = colors[i];
+                ctx.arc(point.x, point.y, 6, 0, 2 * Math.PI);
+                ctx.fill();
+            }
+            
+            // 능력명 라벨 그리기
+            const labels = ['전략설계', '개념이해', '반복학습', '자기주도', '문제해결', '성장지속'];
+            ctx.fillStyle = '#333';
+            ctx.font = 'bold 12px sans-serif';
+            ctx.textAlign = 'center';
+            
+            for (let i = 0; i < 6; i++) {
+                const point = getHexagonPoint(centerX, centerY, maxRadius + 30, i);
+                ctx.fillText(labels[i], point.x, point.y + 4);
+            }
+        }
+
+        // 점수 표시 업데이트
+        function updateScoreDisplay() {
+            const scores = Object.values(currentScores);
+            const total = scores.reduce((sum, score) => sum + score, 0);
+            const average = (total / 6).toFixed(1);
+            const percentile = Math.min(95, Math.max(5, Math.round((average - 1) * 22.5 + 5)));
+            
+            document.getElementById('total-score').textContent = `${total}/30`;
+            document.getElementById('average-score').textContent = average;
+            document.getElementById('percentile').textContent = `${percentile}%`;
+            
+            // 점수별 색상 적용
+            const scoreItems = document.querySelectorAll('.score-value');
+            scoreItems.forEach(item => {
+                const score = parseFloat(average);
+                let colorClass = '';
+                if (score >= 4.5) colorClass = 'level-5';
+                else if (score >= 3.5) colorClass = 'level-4';
+                else if (score >= 2.5) colorClass = 'level-3';
+                else if (score >= 1.5) colorClass = 'level-2';
+                else colorClass = 'level-1';
+                
+                item.style.color = scoreColors[Math.round(score)] || '#666';
+            });
+        }
+
+        // 프로필 설정
+        function setProfile(profile) {
+            const profiles = {
+                ideal: [5, 5, 5, 5, 5, 5],
+                advanced: [4, 4, 4, 4, 4, 4],
+                intermediate: [3, 3, 3, 3, 3, 3],
+                basic: [2, 2, 2, 2, 2, 2],
+                beginner: [1, 1, 1, 1, 1, 1]
+            };
+            
+            if (profiles[profile]) {
+                const keys = Object.keys(currentScores);
+                profiles[profile].forEach((score, index) => {
+                    currentScores[keys[index]] = score;
+                });
+                
+                drawChart();
+                updateScoreDisplay();
+            }
+            
+            // 맞춤설정 슬라이더 숨기기
+            document.getElementById('customSliders').classList.remove('active');
+        }
+
+        // 맞춤설정 토글
+        function toggleCustom() {
+            const customSliders = document.getElementById('customSliders');
+            customSliders.classList.toggle('active');
+            
+            // 슬라이더 값 동기화
+            const keys = Object.keys(currentScores);
+            keys.forEach(key => {
+                const slider = document.getElementById(key + '-slider');
+                const value = document.getElementById(key + '-value');
+                if (slider && value) {
+                    slider.value = currentScores[key];
+                    value.textContent = currentScores[key];
+                }
+            });
+        }
+
+        // 맞춤 점수 업데이트
+        function updateCustomScore(ability, value) {
+            currentScores[ability] = parseInt(value);
+            document.getElementById(ability + '-value').textContent = value;
+            drawChart();
+            updateScoreDisplay();
+        }
+
+        // 탭 열기
+        function openTab(tabName) {
+            // 모든 탭 콘텐츠 숨기기
+            const tabContents = document.querySelectorAll('.tab-content');
+            tabContents.forEach(content => content.classList.remove('active'));
+            
+            // 모든 탭 버튼 비활성화
+            const tabButtons = document.querySelectorAll('.tab-btn');
+            tabButtons.forEach(btn => btn.classList.remove('active'));
+            
+            // 선택된 탭 활성화
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        // 평가 기준 토글
+        function toggleCriteria(criteriaId) {
+            const content = document.getElementById(criteriaId);
+            content.classList.toggle('active');
+            
+            // 화살표 방향 변경
+            const header = content.previousElementSibling;
+            const arrow = header.querySelector('span:last-child');
+            arrow.textContent = content.classList.contains('active') ? '▲' : '▼';
+        }
+
+        // 초기화
+        drawChart();
+        updateScoreDisplay();
+    </script>
+</body>
+</html>
